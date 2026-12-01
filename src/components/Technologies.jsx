@@ -1,91 +1,73 @@
-import { RiReactjsLine } from "react-icons/ri";
-import { TbBrandNextjs } from "react-icons/tb";
-import { RiTailwindCssFill } from "react-icons/ri";
-import { FaPhp } from "react-icons/fa";
-import { SiTsnode } from "react-icons/si";
-import { BiLogoPostgresql } from "react-icons/bi";
-import { animate, motion } from "framer-motion";
-
-const iconVariants = (duration) => ({
-  initial: { y: -10 },
-  animate: {
-    y: [10, -10],
-    transition: {
-      duration: duration,
-      ease: "linear",
-      repeat: Infinity,
-      repeatType: "reverse",
-    },
-  },
-});
+import { motion as Motion } from "motion/react";
+import { SKILL_CATEGORIES } from "../constants";
 
 const Technologies = () => {
   return (
-    <div className="border-b border-neutral-800 pb-24">
-      <motion.h1
-        whileInView={{ opacity: 1, x: 0 }}
-        initial={{ opacity: 0, x: -100 }}
-        transition={{ duration: 1.5 }}
-        className="my-20 text-center text-4xl"
-      >
-        Technologies
-      </motion.h1>
-      <motion.div
-        whileInView={{ opacity: 1, x: 0 }}
-        initial={{ opacity: 0, x: -100 }}
-        transition={{ duration: 1.5 }}
-        className="flex flex-wrap items-center justify-center gap-4"
-      >
-        <motion.div
-          variants={iconVariants(2.5)}
-          initial="initial"
-          animate="animate"
-          className="rounded-2xl border-4 border-neutral-800 p-4"
-        >
-          <RiReactjsLine className="text-7xl text-cyan-400" />
-        </motion.div>
-        <motion.div
-          variants={iconVariants(4)}
-          initial="initial"
-          animate="animate"
-          className="rounded-2xl border-4 border-neutral-800 p-4"
-        >
-          <TbBrandNextjs className="text-7xl" />
-        </motion.div>
-        <motion.div
-          variants={iconVariants(2.5)}
-          initial="initial"
-          animate="animate"
-          className="rounded-2xl border-4 border-neutral-800 p-4"
-        >
-          <RiTailwindCssFill className="text-7xl text-blue-500" />
-        </motion.div>
-        <motion.div
-          variants={iconVariants(1.5)}
-          initial="initial"
-          animate="animate"
-          className="rounded-2xl border-4 border-neutral-800 p-4"
-        >
-          <FaPhp className="text-7xl text-red-400" />
-        </motion.div>
-        <motion.div
-          variants={iconVariants(5)}
-          initial="initial"
-          animate="animate"
-          className="rounded-2xl border-4 border-neutral-800 p-4"
-        >
-          <SiTsnode className="text-7xl text-blue-500" />
-        </motion.div>
-        <motion.div
-          variants={iconVariants(6)}
-          initial="initial"
-          animate="animate"
-          className="rounded-2xl border-4 border-neutral-800 p-4"
-        >
-          <BiLogoPostgresql className="text-7xl text-sky-500" />
-        </motion.div>
-      </motion.div>
-    </div>
+    <section id="skills" className="scroll-mt-24 space-y-10">
+      <div>
+        {/* <span className="font-label-sm text-primary uppercase tracking-widest">
+          // SECTION 03
+        </span> */}
+        <h2 className="font-headline-lg text-on-surface tracking-tight mt-1">
+          Technical Arsenal &amp; Capabilities
+        </h2>
+        <p className="font-body-md text-on-surface-variant mt-2 max-w-xl">
+          Engineered with modern toolchains. Each skill reflects hands-on
+          production and laboratory experience without inflated cosmetic meters.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {SKILL_CATEGORIES.map((category, idx) => (
+          <Motion.div
+            key={category.title}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, delay: idx * 0.08 }}
+            className={`p-6 rounded-[2rem] bg-surface-container-low/70 backdrop-blur-xl shadow-lg hover:bg-surface-container-high/60 transition-all flex flex-col justify-between border border-white/[0.03] ${category.colSpan}`}
+          >
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <span className="font-label-md text-on-surface font-semibold tracking-wide">
+                  {category.title}
+                </span>
+                <span
+                  className={`material-symbols-outlined text-xl ${category.iconColor}`}
+                >
+                  {category.icon}
+                </span>
+              </div>
+              <p className="font-body-md text-on-surface-variant mb-6">
+                {category.description}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {category.skills.map((skill) => {
+                let pillClasses =
+                  "bg-surface-container-highest text-on-surface font-medium";
+                if (skill.highlighted && skill.variant === "primary") {
+                  pillClasses =
+                    "bg-primary-container/30 text-primary font-semibold";
+                } else if (skill.highlighted && skill.variant === "secondary") {
+                  pillClasses =
+                    "bg-secondary-container/40 text-secondary font-semibold";
+                }
+                return (
+                  <span
+                    key={skill.name}
+                    className={`px-3 py-1.5 rounded-full font-label-sm ${pillClasses}`}
+                  >
+                    {skill.name}
+                  </span>
+                );
+              })}
+            </div>
+          </Motion.div>
+        ))}
+      </div>
+    </section>
   );
 };
 
