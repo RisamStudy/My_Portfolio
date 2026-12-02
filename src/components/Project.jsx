@@ -1,18 +1,33 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion as Motion } from "motion/react";
 import { PROFILE, PROJECTS } from "../constants";
 import ReflectiveCard from "./ReflectiveCard";
+import CircularGallery from "./CircularGallery";
 
 const FILTER_TABS = [
   { id: "all", label: "All Projects" },
   { id: "fullstack", label: "Fullstack" },
   { id: "frontend", label: "Frontend" },
+  { id: "mobile", label: "Mobile" },
 ];
 
-const Project = () => {
+const Project = ({ onModalOpenChange }) => {
   const [activeFilter, setActiveFilter] = useState("all");
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
+
+  useEffect(() => {
+    const isOpen = Boolean(selectedProject);
+    onModalOpenChange?.(isOpen);
+    if (!isOpen) return undefined;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedProject, onModalOpenChange]);
 
   const activeProject = PROJECTS[carouselIndex];
   const filteredProjects =
@@ -249,15 +264,26 @@ const Project = () => {
             >
               <div className="flex flex-col h-full justify-between">
                 {/* Project Preview Image */}
-                <div className="relative h-52 rounded-2xl bg-surface-container-highest overflow-hidden border border-white/[0.06] shrink-0">
+                <div
+                  onClick={() => setSelectedProject(project)}
+                  className={`relative h-52 rounded-2xl overflow-hidden border border-white/[0.06] shrink-0 cursor-pointer ${
+                    project.category === "mobile"
+                      ? "bg-gradient-to-b from-surface-container-highest/90 to-surface-container-lowest/95 p-2"
+                      : "bg-surface-container-highest"
+                  }`}
+                >
                   <img
                     src={project.image}
                     alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${
+                      project.category === "mobile"
+                        ? "object-contain rounded-xl"
+                        : "object-cover"
+                    }`}
                   />
                   <span
                     className={`absolute top-3 right-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/85 backdrop-blur-md font-label-sm font-semibold ${
-                      project.category === "fullstack"
+                      project.category.toLowerCase() === "fullstack"
                         ? "text-primary"
                         : "text-secondary"
                     }`}
@@ -294,7 +320,11 @@ const Project = () => {
                         onClick={() => setSelectedProject(project)}
                         className="font-label-sm text-primary hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                       >
-                        <span>View Project Details</span>
+                        <span>
+                          {project.gallery
+                            ? `Open Gallery (${project.gallery.length} Screens)`
+                            : "View Project Details"}
+                        </span>
                         <span className="material-symbols-outlined text-xs">
                           arrow_forward
                         </span>
@@ -335,75 +365,139 @@ const Project = () => {
         ))}
       </div>
 
-      {/* Project Preview Modal */}
-      {selectedProject && (
-        <div
-          onClick={() => setSelectedProject(null)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
-        >
+      {/* Project Preview Modal (portaled above main & navbar) */}
+      {selectedProject &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-[2rem] bg-surface-container-low border border-white/[0.08] overflow-hidden shadow-2xl"
+            onClick={() => setSelectedProject(null)}
+            className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
           >
-            <div className="relative h-64 sm:h-80 bg-surface-container-highest">
-              <img
-                src={selectedProject.image}
-                alt={selectedProject.title}
-                className="w-full h-full object-cover"
-              />
-              <button
-                type="button"
-                aria-label="Close Preview"
-                onClick={() => setSelectedProject(null)}
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-surface-container-lowest/80 text-on-surface hover:bg-surface-bright flex items-center justify-center cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-lg">close</span>
-              </button>
-            </div>
-            <div className="p-6 sm:p-8 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-label-sm text-primary uppercase tracking-widest">
-                  {selectedProject.tag}
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-surface-container-highest font-label-sm text-on-surface-variant">
-                  {selectedProject.badge}
-                </span>
-              </div>
-              <h3 className="font-headline-md text-on-surface font-bold">
-                {selectedProject.title}
-              </h3>
-              <p className="font-body-md text-on-surface-variant">
-                {selectedProject.description}
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                {selectedProject.technologies.map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-3 py-1 rounded-lg bg-surface-container-highest text-on-surface font-label-sm"
-                  >
-                    {tech}
+          {selectedProject.gallery ? (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-[2rem] bg-surface-container-low/95 border border-white/[0.08] overflow-hidden shadow-2xl"
+            >
+              <div className="px-5 py-3.5 flex items-center justify-between gap-3 border-b border-white/[0.06] shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="px-2.5 py-1 rounded-full bg-secondary-container/40 text-secondary font-label-sm font-semibold shrink-0">
+                    {selectedProject.badge}
                   </span>
-                ))}
-              </div>
-              {selectedProject.demo?.startsWith("http") && (
-                <div className="pt-2">
-                  <a
-                    href={selectedProject.demo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-container text-on-primary-container font-label-md font-semibold hover:bg-primary transition-colors shadow-md"
-                  >
-                    <span>Visit Live Site</span>
-                    <span className="material-symbols-outlined text-sm">
-                      open_in_new
-                    </span>
-                  </a>
+                  <h3 className="font-headline-md text-on-surface font-bold truncate">
+                    {selectedProject.title}
+                  </h3>
+                  <span className="font-label-sm text-outline hidden md:inline shrink-0">
+                    ({selectedProject.gallery.length} Screens)
+                  </span>
                 </div>
-              )}
+                <button
+                  type="button"
+                  aria-label="Close Gallery"
+                  onClick={() => setSelectedProject(null)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container-highest text-on-surface hover:bg-surface-bright font-label-sm font-semibold transition-colors cursor-pointer shrink-0"
+                >
+                  <span className="material-symbols-outlined text-base">
+                    close
+                  </span>
+                  <span>Tutup</span>
+                </button>
+              </div>
+
+              <div className="h-[460px] sm:h-[540px] relative bg-surface-container-lowest/70">
+                <CircularGallery
+                  items={selectedProject.gallery}
+                  bend={2.5}
+                  textColor="#e2e2e9"
+                  font="600 18px Geist"
+                  borderRadius={0.05}
+                  scrollEase={0.05}
+                  itemAspect={0.55}
+                  itemSize={0.9}
+                  gap={0.45}
+                />
+              </div>
+
+              <div className="px-5 py-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-on-surface-variant font-label-sm shrink-0">
+                <span>
+                  Geser atau scroll untuk jelajahi layar • Klik gambar untuk
+                  memperbesar
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  className="text-primary hover:underline font-semibold cursor-pointer"
+                >
+                  Kembali ke Projects
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          ) : (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-2xl rounded-[2rem] bg-surface-container-low border border-white/[0.08] overflow-hidden shadow-2xl"
+            >
+              <div className="relative h-64 sm:h-80 bg-surface-container-highest">
+                <img
+                  src={selectedProject.image}
+                  alt={selectedProject.title}
+                  className="w-full h-full object-cover"
+                />
+                <button
+                  type="button"
+                  aria-label="Close Preview"
+                  onClick={() => setSelectedProject(null)}
+                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-surface-container-lowest/80 text-on-surface hover:bg-surface-bright flex items-center justify-center cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-lg">
+                    close
+                  </span>
+                </button>
+              </div>
+              <div className="p-6 sm:p-8 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-label-sm text-primary uppercase tracking-widest">
+                    {selectedProject.tag}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-surface-container-highest font-label-sm text-on-surface-variant">
+                    {selectedProject.badge}
+                  </span>
+                </div>
+                <h3 className="font-headline-md text-on-surface font-bold">
+                  {selectedProject.title}
+                </h3>
+                <p className="font-body-md text-on-surface-variant">
+                  {selectedProject.description}
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {selectedProject.technologies.map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-3 py-1 rounded-lg bg-surface-container-highest text-on-surface font-label-sm"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+                {selectedProject.demo?.startsWith("http") && (
+                  <div className="pt-2">
+                    <a
+                      href={selectedProject.demo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-container text-on-primary-container font-label-md font-semibold hover:bg-primary transition-colors shadow-md"
+                    >
+                      <span>Visit Live Site</span>
+                      <span className="material-symbols-outlined text-sm">
+                        open_in_new
+                      </span>
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 };

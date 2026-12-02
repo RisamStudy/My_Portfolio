@@ -3,7 +3,7 @@ import logo from "../assets/R.png";
 import profilePic from "../assets/profile.jpg";
 import { NAV_ITEMS, PROFILE } from "../constants";
 
-const Navbar = () => {
+const Navbar = ({ hidden = false }) => {
   const [activeSection, setActiveSection] = useState("home");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -39,7 +39,14 @@ const Navbar = () => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex flex-col items-center px-4 pt-4">
+    <header
+      aria-hidden={hidden}
+      className={`fixed top-0 left-0 right-0 z-50 flex flex-col items-center px-4 pt-4 transition-all duration-200 ${
+        hidden
+          ? "opacity-0 -translate-y-6 pointer-events-none"
+          : "opacity-100 translate-y-0"
+      }`}
+    >
       <div className="h-16 w-full max-w-[1320px] bg-surface-container-lowest/75 backdrop-blur-2xl rounded-full px-5 flex items-center justify-between shadow-[0_12px_40px_-10px_rgba(0,0,0,0.5)] border border-white/[0.04]">
         {/* Brand & Availability */}
         <a

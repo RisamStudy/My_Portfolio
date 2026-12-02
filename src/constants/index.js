@@ -3,6 +3,49 @@ import project2 from "../assets/projects/project-2.png";
 import project3 from "../assets/projects/project-3.png";
 import project5 from "../assets/projects/project-5.jpg";
 
+const alatBeratModules = import.meta.glob(
+  "../assets/projects/mobile_pupr/alat_berat/*.png",
+  { eager: true, import: "default" }
+);
+
+const MOBILE_PRIORITY = [
+  "Onboard",
+  "Login",
+  "Admin - Dashboard",
+  "Dashboard - Operator (Sudah ada pengugasan)",
+  "Admin - Alat Berat",
+  "Admin - Pekerjaan",
+];
+
+const formatMobileScreenLabel = (rawName) => {
+  const parenMatch = rawName.match(/\(([^)]+)\)/);
+  const base = rawName.replace(/\s*\([^)]*\)/g, "").trim();
+  const shortText = parenMatch ? parenMatch[1].trim() : base;
+  if (shortText.length <= 20) return shortText;
+  return `${shortText.slice(0, 18).trim()}…`;
+};
+
+const ALAT_BERAT_GALLERY = Object.entries(alatBeratModules)
+  .map(([filePath, image]) => {
+    const fileName =
+      filePath.split("/").pop()?.replace(/\.png$/i, "") || "Mobile Screen";
+    return {
+      image,
+      rawName: fileName,
+      text: formatMobileScreenLabel(fileName),
+      description: fileName,
+      alt: `PUPR Alat Berat Mobile UI - ${fileName}`,
+    };
+  })
+  .sort((a, b) => {
+    const ia = MOBILE_PRIORITY.indexOf(a.rawName);
+    const ib = MOBILE_PRIORITY.indexOf(b.rawName);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.rawName.localeCompare(b.rawName);
+  });
+
 export const PROFILE = {
   brand: "RISAM.DEV",
   name: "Muhamad Risa Ma'arif",
@@ -35,7 +78,7 @@ export const NAV_ITEMS = [
   { id: "contact", label: "Contact" },
 ];
 
-export const HERO_CONTENT = `Dedicated Fullstack Developer crafting modern, secure, and user-friendly web applications. With a background in Informatics Engineering, I specialize in React, Next.js, TypeScript, PHP, and MySQL to solve real-world problems through clean, scalable code.`;
+export const HERO_CONTENT = `Dedicated Fullstack Developer crafting modern, secure, and user-friendly web applications. With a background in Informatics Engineering, I specialize in React, Next.js, TypeScript, PHP, Kotlin, Python and MySQL to solve real-world problems through clean, scalable code.`;
 
 export const ABOUT_METRICS = [
   {
@@ -200,6 +243,21 @@ export const SKILL_CATEGORIES = [
 
 export const EXPERIENCES = [
   {
+    year: "June 2026 — November 2026",
+    role: "Mobile Apps Engineer",
+    company: "PT Dartblue Inovasi Indonesia",
+    description:
+      "Engineered a native Android mobile application in Kotlin for Dinas PUPR operations, integrated with a Laravel backend via RESTful APIs and Bearer Token authentication. Implemented on-device ML Face Detection alongside Camera Occlusion/Obstruction Detection to verify operator attendance and prevent covered-camera spoofing.",
+    technologies: [
+      "Kotlin",
+      "Laravel API",
+      "Bearer Auth",
+      "ML Face Detection",
+      "Camera Occlusion Detection",
+    ],
+    active: true,
+  },
+  {
     year: "July 2024 — November 2026",
     role: "Laboratory Assistant",
     company: "STIKOM POLTEK CIREBON",
@@ -317,6 +375,21 @@ export const PROJECTS = [
     technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel"],
     github: "https://github.com/RisamStudy",
     demo: "https://pesona-cirebon.vercel.app/",
+  },
+  {
+    id: 5,
+    category: "mobile",
+    tag: "MOBILE APP · PUPR",
+    badge: "Mobile",
+    icon: "phone_android",
+    title: "PUPR Alat Berat — Mobile App",
+    image: ALAT_BERAT_GALLERY[0]?.image,
+    description:
+      "Mobile operational app UI for PUPR heavy equipment management—covering operator attendance, assignment tracking, fuel usage analytics, and admin fleet monitoring.",
+    technologies: ["Mobile UI/UX", "Dart / Flutter", "Kotlin", "REST API"],
+    github: "https://github.com/RisamStudy",
+    demo: "#projects",
+    gallery: ALAT_BERAT_GALLERY,
   },
 ];
 

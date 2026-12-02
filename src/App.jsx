@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -10,6 +11,8 @@ import Footer from "./components/Footer";
 import GridScan from "./components/GridScan";
 
 const App = () => {
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
+
   return (
     <div className="bg-surface-container-lowest text-on-surface font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container relative min-h-screen overflow-x-hidden">
       {/* Fixed React Bits GridScan Background */}
@@ -31,7 +34,7 @@ const App = () => {
       </div>
 
       {/* Floating Pill Header */}
-      <Navbar />
+      <Navbar hidden={isGalleryOpen} />
 
       {/* Main Content */}
       <main className="relative z-10 w-full pt-16">
@@ -41,7 +44,7 @@ const App = () => {
           <Technologies />
           <Experience />
           <EducationAndOrg />
-          <Project />
+          <Project onModalOpenChange={setIsGalleryOpen} />
           <Contact />
         </div>
       </main>
